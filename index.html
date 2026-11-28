@@ -1,276 +1,86 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="AI Signals" />
+  <meta name="apple-mobile-web-app-title" content="AI Crypto Signals" />
   <title>AI Crypto Signals</title>
-
-  <link rel="icon" type="image/png" href="icon.png?v=3" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=3" />
-
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { background: #0b0e14; color: #fff; min-height: 100vh; display: flex; justify-content: center; padding: 18px 12px; }
-    .app { width: 100%; max-width: 440px; background: #10131c; border: 1px solid #1e2433; border-radius: 20px; padding: 18px; height: fit-content; }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    h1 { font-size: 19px; font-weight: 800; }
-    .sub { font-size: 11px; color: #8b95a8; margin-top: 2px; }
-    .btn-sm { background: #1a2030; color: #fff; border: 1px solid #2b344b; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #0b0e15; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
-    .tab { background: none; color: #8b95a8; border: none; border-radius: 9px; padding: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .tab.active { background: #1c2436; color: #fff; }
-    .card { background: #161b28; border: 1px solid #22293b; border-radius: 14px; padding: 13px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .name { font-size: 14px; font-weight: 700; }
-    .target { font-size: 11px; color: #8b95a8; margin-top: 2px; }
-    .right { text-align: right; }
-    .price { font-size: 14px; font-weight: 700; }
-    .sig { font-size: 12px; font-weight: 800; margin-top: 2px; }
-    .buy { color: #00d395; }
-    .sell { color: #ff4d4f; }
-    .hold { color: #f5a623; }
-    .box { background: #161b28; border: 1px solid #22293b; border-radius: 14px; padding: 14px; }
-    .field { margin-bottom: 12px; }
-    label { display: block; font-size: 12px; color: #9aa5b8; margin-bottom: 5px; font-weight: 600; }
-    select, input[type="number"] { width: 100%; background: #0d111a; color: #fff; border: 1px solid #273046; border-radius: 10px; padding: 10px; font-size: 13px; }
-    .upload { border: 1.5px dashed #33415d; background: #0d111a; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; font-size: 12px; color: #cbd5e1; }
-    .preview { width: 100%; max-height: 190px; object-fit: contain; border-radius: 10px; margin-top: 10px; display: none; background: #080b10; }
-    .btn-main { width: 100%; background: #00d395; color: #06100c; border: none; border-radius: 11px; padding: 11px; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .btn-main:disabled { opacity: 0.65; cursor: not-allowed; }
-    .out { margin-top: 12px; background: #0d111a; border: 1px solid #263047; border-radius: 12px; padding: 12px; display: none; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
-    .cell { background: #151b29; border-radius: 9px; padding: 8px; text-align: center; }
-    .cell small { display: block; font-size: 10px; color: #8b95a8; }
-    .cell strong { font-size: 12px; }
-    .note { font-size: 11px; color: #9aa5b8; line-height: 1.45; }
-    .foot { margin-top: 10px; font-size: 11px; color: #8b95a8; display: flex; justify-content: space-between; }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <div class="top">
-      <div>
-        <h1>AI CRYPTO SIGNALS</h1>
-        <div class="sub">SMART MARKET ANALYSIS</div>
-      </div>
-      <button class="btn-sm" type="button" onclick="updatePrices()">Refresh</button>
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" id="t1" type="button" onclick="showTab('p')">Live Prices</button>
-      <button class="tab" id="t2" type="button" onclick="showTab('s')">Chart Signals</button>
-    </div>
-
-    <div id="pView">
-      <div id="cards"></div>
-    </div>
-
-    <div id="sView" style="display:none;">
-      <div class="box">
-        <div class="field">
-          <label>Asset</label>
-          <select id="asset" onchange="fillPrice()">
-            <option value="BTC">Bitcoin (BTC/USD)</option>
-            <option value="ETH">Ethereum (ETH/USD)</option>
-            <option value="SOL">Solana (SOL/USD)</option>
-            <option value="XAU">Gold (XAU/USD)</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Current Price (USD)</label>
-          <input type="number" step="any" id="priceIn" />
-        </div>
-
-        <div class="field">
-          <label>Chart Screenshot</label>
-          <div class="upload" onclick="document.getElementById('fileIn').click()">Tap to upload chart image</div>
-          <input type="file" id="fileIn" accept="image/*" style="display:none;" onchange="loadImg(event)" />
-          <img id="prevImg" class="preview" alt="Chart" />
-        </div>
-
-        <button class="btn-main" type="button" onclick="makeSignal()">Generate Signal</button>
-
-        <div class="out" id="outBox">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong id="outPair">BTC/USD</strong>
-            <span id="outAction" style="font-weight:800;">HOLD</span>
-          </div>
-          <div class="grid3">
-            <div class="cell"><small>ENTRY</small><strong id="outEntry">--</strong></div>
-            <div class="cell"><small>TARGET (TP)</small><strong class="buy" id="outTp">--</strong></div>
-            <div class="cell"><small>STOP LOSS (SL)</small><strong class="sell" id="outSl">--</strong></div>
-          </div>
-          <div class="note" id="outNote"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="foot">
-      <span id="st">Ready</span>
-      <span id="tm">--:--</span>
-    </div>
-  </div>
-
-  <script>
-    const ASSETS = {
-      BTC: { name: "Bitcoin", target: 90000, dec: 0, price: 60329 },
-      ETH: { name: "Ethereum", target: 3500, dec: 0, price: 1684 },
-      SOL: { name: "Solana", target: 190, dec: 2, price: 70.39 },
-      XAU: { name: "Gold", target: 2700, dec: 2, price: 3539 }
-    };
-
-    let hasChart = false;
-    let fileSizeKb = 0;
-
-    function fmt(n, d) {
-      return "$" + Number(n).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+    :root {
+      --bg: #0b0e14;
+      --card: #131a26;
+      --card-2: #192232;
+      --text: #f3f6fb;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --buy: #10b981;
+      --sell: #ef4444;
+      --hold: #f59e0b;
+      --border: rgba(255,255,255,0.08);
     }
-
-    function sigInfo(p, t) {
-      if (p >= t) return { text: "BUY", cls: "buy" };
-      if ((t - p) / t <= 0.05) return { text: "HOLD", cls: "hold" };
-      return { text: "SELL", cls: "sell" };
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
     }
-
-    function drawCards() {
-      const el = document.getElementById("cards");
-      el.innerHTML = Object.keys(ASSETS).map(k => {
-        const a = ASSETS[k];
-        const s = sigInfo(a.price, a.target);
-        return `
-          <div class="card">
-            <div>
-              <div class="name">${a.name} (${k})</div>
-              <div class="target">Target: ${fmt(a.target, a.dec)}</div>
-            </div>
-            <div class="right">
-              <div class="price">${fmt(a.price, a.dec)}</div>
-              <div class="sig ${s.cls}">${s.text}</div>
-            </div>
-          </div>
-        `;
-      }).join("");
+    .container { max-width: 680px; margin: 0 auto; }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; gap: 8px;
     }
-
-    function showTab(tab) {
-      const isP = tab === "p";
-      document.getElementById("pView").style.display = isP ? "block" : "none";
-      document.getElementById("sView").style.display = isP ? "none" : "block";
-      document.getElementById("t1").className = isP ? "tab active" : "tab";
-      document.getElementById("t2").className = !isP ? "tab active" : "tab";
-      if (!isP) fillPrice();
+    .title { font-size: 1.2rem; font-weight: 800; }
+    .notif-btn {
+      width: auto; padding: 7px 12px; font-size: 0.8rem;
+      background: rgba(59,130,246,0.16); color: #93c5fd;
+      border: 1px solid rgba(59,130,246,0.35); border-radius: 999px;
+      cursor: pointer;
     }
-
-    function fillPrice() {
-      const k = document.getElementById("asset").value;
-      document.getElementById("priceIn").value = ASSETS[k].price;
+    .grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+      margin-bottom: 16px;
     }
-
-    function loadImg(e) {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      fileSizeKb = Math.round(f.size / 1024);
-      hasChart = true;
-      const r = new FileReader();
-      r.onload = ev => {
-        const img = document.getElementById("prevImg");
-        img.src = ev.target.result;
-        img.style.display = "block";
-      };
-      r.readAsDataURL(f);
+    .price-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; cursor: pointer; transition: 0.2s;
     }
-
-    async function analyzeChartWithAI({ assetKey, assetName, price, chartDataUrl, sizeKb }) {
-      const a = ASSETS[assetKey];
-      let action = "HOLD";
-      let cls = "hold";
-      let tpM = 1.025;
-      let slM = 0.985;
-
-      const summary = chartDataUrl
-        ? `Chart attached (${sizeKb} KB) for ${assetName}. Prototype mode before connecting AI vision endpoint.`
-        : `Price-level evaluation for ${assetName} without chart image. Prototype mode.`;
-
-      if (price >= a.target * 0.95) {
-        action = "BUY";
-        cls = "buy";
-        tpM = assetKey === "XAU" ? 1.018 : 1.045;
-        slM = assetKey === "XAU" ? 0.991 : 0.978;
-      } else if (price < a.target * 0.85) {
-        action = "SELL";
-        cls = "sell";
-        tpM = assetKey === "XAU" ? 0.982 : 0.955;
-        slM = assetKey === "XAU" ? 1.009 : 1.022;
-      }
-
-      return {
-        action,
-        cls,
-        entry: price,
-        tp: price * tpM,
-        sl: price * slM,
-        note: `${summary} • For analytical purposes only, not financial advice.`
-      };
+    .price-card.active { border-color: var(--accent); background: var(--card-2); }
+    .asset-name { font-size: 0.85rem; color: var(--muted); }
+    .asset-price { font-size: 1.1rem; font-weight: 700; margin-top: 4px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
     }
-
-    async function makeSignal() {
-      const k = document.getElementById("asset").value;
-      const a = ASSETS[k];
-      const val = parseFloat(document.getElementById("priceIn").value);
-      const entry = (Number.isFinite(val) && val > 0) ? val : a.price;
-      const imgEl = document.getElementById("prevImg");
-      const chartDataUrl = hasChart && imgEl.src ? imgEl.src : null;
-
-      const btn = document.querySelector(".btn-main");
-      const originalText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "Analyzing...";
-
-      try {
-        const res = await analyzeChartWithAI({
-          assetKey: k,
-          assetName: a.name,
-          price: entry,
-          chartDataUrl,
-          sizeKb: fileSizeKb
-        });
-
-        document.getElementById("outPair").textContent = `${a.name} (${k}/USD)`;
-        const actEl = document.getElementById("outAction");
-        actEl.textContent = res.action;
-        actEl.className = res.cls;
-        document.getElementById("outEntry").textContent = fmt(res.entry, a.dec);
-        document.getElementById("outTp").textContent = fmt(res.tp, a.dec);
-        document.getElementById("outSl").textContent = fmt(res.sl, a.dec);
-        document.getElementById("outNote").textContent = res.note;
-        document.getElementById("outBox").style.display = "block";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = originalText;
-      }
+    label { display: block; font-size: 0.86rem; color: var(--muted); margin-bottom: 6px; }
+    input[type="password"], input[type="file"], select, button {
+      width: 100%; border-radius: 12px; border: 1px solid var(--border);
+      font-size: 0.94rem;
     }
-
-    async function updatePrices() {
-      drawCards();
-      try {
-        const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd", { cache: "no-store" });
-        const d = await res.json();
-        if (d.bitcoin && d.bitcoin.usd) ASSETS.BTC.price = Number(d.bitcoin.usd);
-        if (d.ethereum && d.ethereum.usd) ASSETS.ETH.price = Number(d.ethereum.usd);
-        if (d.solana && d.solana.usd) ASSETS.SOL.price = Number(d.solana.usd);
-        drawCards();
-        document.getElementById("st").textContent = "Live crypto updated";
-      } catch (_) {
-        document.getElementById("st").textContent = "Fallback prices active";
-      }
-      document.getElementById("tm").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    input[type="password"], input[type="file"], select {
+      background: var(--card-2); color: var(--text); padding: 10px; margin-bottom: 12px;
     }
-
-    updatePrices();
-    setInterval(updatePrices, 30000);
-  </script>
-</body>
-</html>
+    .btn-primary {
+      background: var(--accent); color: #fff; font-weight: 700;
+      padding: 12px; border: none; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .signal-box {
+      background: var(--card-2); border-radius: 14px; padding: 14px;
+      margin-top: 14px; display: none;
+    }
+    .signal-tag {
+      display: inline-block; padding: 4px 10px; border-radius: 8px;
+      font-weight: 800; font-size: 0.85rem; margin-bottom: 8px;
+    }
+    .buy { background: rgba(16,185,129,0.18); color: #34d399; }
+    .sell { background: rgba(239,68,68,0.18); color: #f87171; }
+    .hold { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .row { display: flex; justify-content: space-between; margin: 6px 0; font-size: 0.92rem; }
+    .note { color: var(--muted); font-size: 0.86rem; margin-top: 8px; line-height: 1.55; }
+    .error-msg {
